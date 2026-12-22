@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { useRef, useState } from "react";
 import PropTypes from "prop-types";
 import search from "../searchIndex";
 import { APP_BY_ID } from "../apps";
@@ -23,10 +23,6 @@ export default function Spotlight({ onClose, onOpenApp }) {
     const results = search(query);
 
     useFocusTrap(panelRef, true);
-
-    useEffect(() => {
-        setSelected(0);
-    }, [query]);
 
     function activate(entry) {
         onClose();
@@ -83,7 +79,10 @@ export default function Spotlight({ onClose, onOpenApp }) {
                         aria-label="Search apps, projects, and experience"
                         placeholder="Search"
                         value={query}
-                        onChange={(e) => setQuery(e.target.value)}
+                        onChange={(e) => {
+                            setQuery(e.target.value);
+                            setSelected(0);
+                        }}
                         onKeyDown={onKeyDown}
                         className="h-12 w-full bg-transparent text-lg text-ink placeholder-ink-3 outline-none"
                     />

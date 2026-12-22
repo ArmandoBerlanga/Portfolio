@@ -1,19 +1,19 @@
-import { useEffect, useRef } from "react";
+import { useEffect, useEffectEvent } from "react";
 
 export default function useGlobalShortcuts({ onToggleSpotlight, onCycleFocus }) {
-    const handlers = useRef({ onToggleSpotlight, onCycleFocus });
-    handlers.current = { onToggleSpotlight, onCycleFocus };
+    const toggleSpotlight = useEffectEvent(() => onToggleSpotlight());
+    const cycleFocus = useEffectEvent(() => onCycleFocus?.());
 
     useEffect(() => {
         const onKeyDown = (e) => {
             if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "k") {
                 e.preventDefault();
-                handlers.current.onToggleSpotlight();
+                toggleSpotlight();
                 return;
             }
             if ((e.metaKey || e.ctrlKey) && e.key === "`") {
                 e.preventDefault();
-                handlers.current.onCycleFocus?.();
+                cycleFocus();
             }
         };
         window.addEventListener("keydown", onKeyDown);
