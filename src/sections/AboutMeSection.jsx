@@ -16,10 +16,10 @@ const SPECS = [
 const STACK = [
     { name: "Python", years: 4, icon: "stack/python.webp" },
     { name: ".NET", years: 5, icon: "stack/net.webp" },
-    { name: "Vue.js", years: 4, icon: "stack/vue.webp" },
+    { name: "Vue.js", years: 4, icon: "stack/vue.webp?v=2" },
     { name: "GCP", years: 3, icon: "stack/gcp.webp" },
     { name: "Azure", years: 5, icon: "stack/azure.webp" },
-    { name: "React", years: 4, icon: "stack/react.webp" },
+    { name: "React", years: 2, icon: "stack/react.webp" },
 ];
 
 // Approximate years of use across jobs and projects.
@@ -29,9 +29,9 @@ const EXTRA_STACK = [
     { name: "Blazor", years: 2 },
     { name: "Node.js", years: 2 },
     { name: "Quasar", years: 4 },
-    { name: "MongoDB", years: 1 },
+    { name: "MongoDB", years: 2 },
     { name: "SQL Server", years: 5 },
-    { name: "Redis", years: 1 },
+    { name: "Redis", years: 2 },
     { name: "Docker", years: 3 },
     { name: "Terraform", years: 1 },
     { name: "GitHub", years: 5 },
@@ -40,9 +40,9 @@ const EXTRA_STACK = [
     { name: "Airflow", years: 1 },
     { name: "Cloudflare", years: 3 },
     { name: "Linux", years: 3 },
-    { name: "Playwright", years: 1 },
-    { name: "Arize Phoenix", years: 1 },
-    { name: "Vertex AI", years: 1 },
+    { name: "Playwright", years: 2 },
+    { name: "Arize Phoenix", years: 2 },
+    { name: "Vertex AI", years: 2 },
     { name: "Claude Code", years: 1 },
     { name: "GitHub Copilot", years: 4 },
     { name: "Cursor", years: 1 },
