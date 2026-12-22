@@ -26,6 +26,9 @@
 
     --hover-fill: rgba(0, 0, 0, 0.06);
 
+    /* Space kept clear for the dock; mirrors DOCK_RESERVE in os/geometry.js. */
+    --dock-reserve: 86px;
+
     color-scheme: light;
 }
 
@@ -288,6 +291,13 @@ body {
     }
 }
 
+@keyframes win-restore {
+    from {
+        opacity: 0;
+        transform: translateY(50vh) scale(0.1);
+    }
+}
+
 /* Running (unpinned) apps growing into / collapsing out of the dock. */
 @keyframes dock-item-in {
     from {
@@ -436,5 +446,11 @@ body {
         animation-duration: 0.01ms !important;
         animation-iteration-count: 1 !important;
         transition-duration: 0.01ms !important;
+    }
+
+    /* Even 0.01ms makes inherited visibility reach nested elements a frame per
+       level, so a restored window could not take focus inside right away. */
+    [data-window] * {
+        transition: none !important;
     }
 }

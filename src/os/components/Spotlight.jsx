@@ -2,7 +2,12 @@ import { useRef, useState } from "react";
 import PropTypes from "prop-types";
 import search from "../searchIndex";
 import { APP_BY_ID } from "../apps";
+import { FileIcon } from "../AppIcons";
+import { fileKind } from "../documents";
 import useFocusTrap from "../useFocusTrap";
+import { GitHubIcon, LinkedInIcon } from "./MenuBar";
+
+const LINK_ICONS = { GitHub: GitHubIcon, LinkedIn: LinkedInIcon };
 
 function scrollToAnchor(anchorId, attempt = 0) {
     const el = document.getElementById(anchorId);
@@ -16,7 +21,40 @@ function scrollToAnchor(anchorId, attempt = 0) {
     }
 }
 
-export default function Spotlight({ onClose, onOpenApp }) {
+// New windows focus themselves; one that is already open has to be told.
+function focusWindow(appId) {
+    const win = document.querySelector(`[data-window="${appId}"]`);
+    const target = win?.querySelector("[data-autofocus]") ?? win;
+    target?.focus({ preventScroll: true });
+}
+
+function EntryIcon({ entry }) {
+    if (entry.doc) {
+        const { name } = entry.doc;
+        return (
+            <FileIcon
+                name={name}
+                kind={fileKind(name)}
+                className="size-7 shrink-0"
+            />
+        );
+    }
+    const Icon = entry.href
+        ? LINK_ICONS[entry.title]
+        : APP_BY_ID[entry.appId].icon;
+    return <Icon className="size-7 shrink-0" />;
+}
+
+EntryIcon.propTypes = {
+    entry: PropTypes.shape({
+        title: PropTypes.string.isRequired,
+        appId: PropTypes.string,
+        doc: PropTypes.object,
+        href: PropTypes.string,
+    }).isRequired,
+};
+
+export default function Spotlight({ onClose, onOpenApp, onOpenDocument }) {
     const [query, setQuery] = useState("");
     const [selected, setSelected] = useState(0);
     const panelRef = useRef(null);
@@ -26,7 +64,17 @@ export default function Spotlight({ onClose, onOpenApp }) {
 
     function activate(entry) {
         onClose();
+        if (entry.href) {
+            window.open(entry.href, "_blank", "noopener");
+            return;
+        }
+        if (entry.doc) {
+            onOpenDocument(entry.doc);
+            focusWindow("preview");
+            return;
+        }
         onOpenApp(entry.appId);
+        focusWindow(entry.appId);
         if (entry.anchorId) {scrollToAnchor(entry.anchorId);}
     }
 
@@ -58,7 +106,7 @@ export default function Spotlight({ onClose, onOpenApp }) {
                 role="dialog"
                 aria-modal="true"
                 aria-label="Search"
-                className="glass-popover mx-auto mt-[18vh] w-[min(560px,calc(100vw-2rem))] animate-[spotlight-in_180ms_var(--ease-mac-spring)] overflow-hidden rounded-2xl shadow-window"
+                className="glass-popover mx-auto mt-[18vh] w-[min(560px,calc(100vw-2rem))] select-text animate-[spotlight-in_180ms_var(--ease-mac-spring)] overflow-hidden rounded-2xl shadow-window"
             >
                 <div className="flex items-center gap-3 px-4">
                     <svg viewBox="0 0 24 24" className="size-5 shrink-0 text-ink-3" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true">
@@ -76,7 +124,7 @@ export default function Spotlight({ onClose, onOpenApp }) {
                                 ? `spotlight-item-${selected}`
                                 : undefined
                         }
-                        aria-label="Search apps, projects, and experience"
+                        aria-label="Search apps, projects, experience, and documents"
                         placeholder="Search"
                         value={query}
                         onChange={(e) => {
@@ -95,8 +143,6 @@ export default function Spotlight({ onClose, onOpenApp }) {
                         className="border-t border-(--window-divider) p-1.5"
                     >
                         {results.map((entry, i) => {
-                            const app = APP_BY_ID[entry.appId];
-                            const Icon = app.icon;
                             return (
                                 <li
                                     key={`${entry.type}-${entry.title}`}
@@ -108,14 +154,16 @@ export default function Spotlight({ onClose, onOpenApp }) {
                                         type="button"
                                         tabIndex={-1}
                                         onClick={() => activate(entry)}
-                                        onMouseEnter={() => setSelected(i)}
+                                        // Not mouseenter: that also fires when the
+                                        // list appears under a resting pointer.
+                                        onMouseMove={() => setSelected(i)}
                                         className={`flex w-full items-center gap-3 rounded-lg px-2.5 py-2 text-left ${
                                             i === selected
                                                 ? "bg-accent text-white"
                                                 : "text-ink"
                                         }`}
                                     >
-                                        <Icon className="size-7 shrink-0" />
+                                        <EntryIcon entry={entry} />
                                         <span className="min-w-0 flex-1">
                                             <span className="block truncate text-sm font-medium">
                                                 {entry.title}
@@ -144,4 +192,5 @@ export default function Spotlight({ onClose, onOpenApp }) {
 Spotlight.propTypes = {
     onClose: PropTypes.func.isRequired,
     onOpenApp: PropTypes.func.isRequired,
+    onOpenDocument: PropTypes.func.isRequired,
 };

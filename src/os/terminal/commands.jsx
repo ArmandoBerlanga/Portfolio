@@ -1,4 +1,4 @@
-import { APPS } from "../apps";
+import { VISIBLE_APPS } from "../apps";
 import { projects } from "../../config/projects";
 import { jobs } from "../../config/experience";
 import { education } from "../../config/education";
@@ -21,7 +21,7 @@ function neofetch() {
         "aberlang@portfolio",
         "------------------",
         "OS:       PortfolioOS 5.0 (web)",
-        "Host:     armandoberlanga.com",
+        "Host:     me.berlangaserver.com",
         "Kernel:   React 19 + Vite",
         "Role:     Senior Software Engineer @ Slalom Build",
         `Uptime:   ${uptimeYears} years in software`,
@@ -109,7 +109,9 @@ export const COMMANDS = {
         desc: "Open an app: open <name>",
         run: ([id], ctx) => {
             if (!id) {return ["usage: open <app>. Try 'ls' to list apps."];}
-            const app = APPS.find((a) => a.id === id.toLowerCase());
+            const app = VISIBLE_APPS.find(
+                (a) => a.id === id.toLowerCase(),
+            );
             if (!app) {return [`open: no such app: ${id}`];}
             ctx.openApp(app.id);
             return [`Opening ${app.title}…`];
@@ -117,7 +119,7 @@ export const COMMANDS = {
     },
     ls: {
         desc: "List installed apps",
-        run: () => [APPS.map((a) => a.id).join("  ")],
+        run: () => [VISIBLE_APPS.map((a) => a.id).join("  ")],
     },
     resume: {
         desc: "Download resume (PDF)",

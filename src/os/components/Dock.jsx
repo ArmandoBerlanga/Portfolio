@@ -140,6 +140,8 @@ export default function Dock() {
                     <div
                         key={app.id}
                         style={{ transformOrigin: "bottom center" }}
+                        // Not motion-safe: removal depends on animationend, and
+                        // reduced motion already shortens it to an instant.
                         onAnimationEnd={(e) => {
                             if (leaving && e.target === e.currentTarget) {
                                 removeTransient(app.id);
@@ -147,8 +149,8 @@ export default function Dock() {
                         }}
                         className={
                             leaving
-                                ? "overflow-hidden motion-safe:animate-[dock-item-out_220ms_var(--ease-mac-exit)_forwards]"
-                                : "motion-safe:animate-[dock-item-in_280ms_var(--ease-mac-spring)]"
+                                ? "overflow-hidden animate-[dock-item-out_220ms_var(--ease-mac-exit)_forwards]"
+                                : "animate-[dock-item-in_280ms_var(--ease-mac-spring)]"
                         }
                     >
                         <DockItem

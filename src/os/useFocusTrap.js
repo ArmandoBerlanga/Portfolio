@@ -1,19 +1,23 @@
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 
 const FOCUSABLE =
     'a[href], button:not([disabled]), input, textarea, select, [tabindex]:not([tabindex="-1"])';
 
 export default function useFocusTrap(containerRef, active) {
+    // Read on the first render: by the time effects run, autoFocus has moved it.
+    const [previouslyFocused] = useState(() => document.activeElement);
+
     useEffect(() => {
         if (!active || !containerRef.current) {return undefined;}
         const container = containerRef.current;
-        const previouslyFocused = document.activeElement;
+        // Stands in when the first capture was itself unmounted (Spotlight -> app).
+        const focusedAtMount = document.activeElement;
 
         const onKeyDown = (e) => {
             if (e.key !== "Tab") {return;}
             const focusable = Array.from(
                 container.querySelectorAll(FOCUSABLE),
-            ).filter((el) => el.offsetParent !== null);
+            ).filter((el) => el.tabIndex >= 0 && el.offsetParent !== null);
             if (focusable.length === 0) {return;}
             const first = focusable[0];
             const last = focusable[focusable.length - 1];
@@ -29,7 +33,13 @@ export default function useFocusTrap(containerRef, active) {
         container.addEventListener("keydown", onKeyDown);
         return () => {
             container.removeEventListener("keydown", onKeyDown);
-            previouslyFocused?.focus?.();
+            // Leave focus alone if something else already took it.
+            if (document.activeElement === document.body) {
+                const target = previouslyFocused?.isConnected
+                    ? previouslyFocused
+                    : focusedAtMount;
+                target?.focus?.();
+            }
         };
-    }, [containerRef, active]);
+    }, [containerRef, active, previouslyFocused]);
 }

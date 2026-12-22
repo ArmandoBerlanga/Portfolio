@@ -1,7 +1,5 @@
 import { useRef } from "react";
-
-export const MENUBAR_HEIGHT = 28;
-const EDGE_MARGIN = 80; // px of titlebar that must stay reachable
+import { clampPosition } from "./geometry";
 
 /*
  * Dragging writes transforms straight to the DOM node and only commits the
@@ -10,15 +8,6 @@ const EDGE_MARGIN = 80; // px of titlebar that must stay reachable
  */
 export default function useWindowDrag({ elRef, bounds, onCommit, disabled }) {
     const session = useRef(null);
-
-    function clamp(x, y) {
-        const vw = window.innerWidth;
-        const vh = window.innerHeight;
-        return {
-            x: Math.max(EDGE_MARGIN - bounds.w, Math.min(x, vw - EDGE_MARGIN)),
-            y: Math.max(MENUBAR_HEIGHT, Math.min(y, vh - 60)),
-        };
-    }
 
     function onPointerDown(e) {
         if (disabled || e.button !== 0) {return;}
@@ -38,9 +27,10 @@ export default function useWindowDrag({ elRef, bounds, onCommit, disabled }) {
     function onPointerMove(e) {
         const s = session.current;
         if (!s || !elRef.current) {return;}
-        const { x, y } = clamp(
+        const { x, y } = clampPosition(
             s.x + e.clientX - s.startX,
             s.y + e.clientY - s.startY,
+            bounds.w,
         );
         s.lastX = x;
         s.lastY = y;

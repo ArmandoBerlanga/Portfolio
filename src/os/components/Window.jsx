@@ -1,12 +1,14 @@
-import { Suspense, useEffect, useRef, useState } from 'react';
+import { Suspense, useEffect, useEffectEvent, useLayoutEffect, useRef, useState } from 'react';
 import PropTypes from 'prop-types';
 import ErrorBoundary from '../../components/ErrorBoundary';
 import Spinner from './Spinner';
 import { useWindowActions } from '../WindowManagerContext';
-import useWindowDrag, { MENUBAR_HEIGHT } from '../useWindowDrag';
+import { MENUBAR_HEIGHT, resizeBounds } from '../geometry';
+import useWindowDrag from '../useWindowDrag';
 import useWindowResize, { RESIZE_EDGES, edgeCursor } from '../useWindowResize';
 
 const KEYBOARD_STEP = 20;
+const ZOOM_FALLBACK_MS = 400;
 
 const EDGE_CLASSES = {
     n: 'top-0 left-3 right-3 h-1.5',
@@ -44,13 +46,39 @@ TrafficLight.propTypes = {
     focused: PropTypes.bool.isRequired
 };
 
+// Menus and Spotlight keep focus while open; windows are dialogs too.
+function inOverlay(el) {
+    return Boolean(el?.closest('[role="menu"], [role="dialog"]:not([data-window])'));
+}
+
+// Mounts together with the lazy app content, so its effect marks the reveal.
+function OnReveal({ onReveal }) {
+    const reveal = useEffectEvent(onReveal);
+    useEffect(() => reveal(), []);
+    return null;
+}
+
+OnReveal.propTypes = {
+    onReveal: PropTypes.func.isRequired
+};
+
 export default function Window({ app, win, focused }) {
     const { closeApp, minimize, toggleMaximize, focus, setBounds } = useWindowActions();
     const elRef = useRef(null);
     const animRef = useRef(null);
     const [anim, setAnim] = useState('opening');
+    const [zooming, setZooming] = useState(false);
     const { bounds, minimized, maximized, zIndex } = win;
-    const interactive = !maximized && anim === null;
+    const [wasMinimized, setWasMinimized] = useState(minimized);
+    const interactive = !maximized && !zooming && anim === null;
+
+    // Adjusted during render so a restored window never paints at full size first.
+    if (minimized !== wasMinimized) {
+        setWasMinimized(minimized);
+        if (!minimized) {
+            setAnim('restoring');
+        }
+    }
 
     const drag = useWindowDrag({
         elRef,
@@ -66,40 +94,96 @@ export default function Window({ app, win, focused }) {
         disabled: !interactive
     });
 
+    // DOM focus follows window focus. When minimizing, the dock icon takes it
+    // first; a window that becomes focused then claims it from there.
     useEffect(() => {
-        if (!minimized && anim === null) {
-            elRef.current?.focus({ preventScroll: true });
+        const el = elRef.current;
+        const active = document.activeElement;
+        if (minimized) {
+            if (active === document.body || el.contains(active)) {
+                document.getElementById(`dock-${app.id}`)?.focus();
+            }
+            return;
         }
-        // eslint-disable-next-line react-hooks/exhaustive-deps
-    }, [minimized]);
+        if (focused && !el.contains(active) && !inOverlay(active)) {
+            el.querySelector('[data-autofocus]')?.focus({ preventScroll: true });
+            if (!el.contains(document.activeElement)) {
+                el.focus({ preventScroll: true });
+            }
+        }
+    }, [app, focused, minimized]);
 
-    // Aim the minimize/close animations at this app's dock icon. Opening
+    // Closing drops focus to <body>; runs before the next window claims it.
+    // Hidden apps lose their dock icon on close, so the first one stands in.
+    useEffect(
+        () => () => {
+            if (document.activeElement === document.body) {
+                document.querySelector(app.hidden ? '[id^="dock-"]' : `#dock-${app.id}`)?.focus();
+            }
+        },
+        [app]
+    );
+
+    // For when the target could not take focus at first (lazy content, or still
+    // turning visible on restore). Does nothing if the user moved focus since.
+    function handOffFocus() {
+        if (document.activeElement === elRef.current) {
+            elRef.current.querySelector('[data-autofocus]')?.focus({ preventScroll: true });
+        }
+    }
+
+    // Aim the minimize/restore/close animations at this app's dock icon. Opening
     // stays centered — origin travel reads as jumpy at window scale.
-    function aimAtDock() {
-        const el = animRef.current;
+    useLayoutEffect(() => {
         const icon = document.getElementById(`dock-${app.id}`);
-        if (!el || !icon) {
+        if (anim === null || anim === 'opening' || !icon) {
             return;
         }
         const rect = icon.getBoundingClientRect();
-        el.style.transformOrigin = `${rect.left + rect.width / 2 - bounds.x}px ${rect.top - bounds.y}px`;
+        const frame = elRef.current.getBoundingClientRect();
+        animRef.current.style.transformOrigin = `${rect.left + rect.width / 2 - frame.left}px ${rect.top - frame.top}px`;
+    }, [anim, app.id]);
+
+    // transitionend can be skipped (interrupted or zero-length transitions).
+    useEffect(() => {
+        if (!zooming) {
+            return undefined;
+        }
+        const timer = setTimeout(() => setZooming(false), ZOOM_FALLBACK_MS);
+        return () => clearTimeout(timer);
+    }, [zooming, maximized]);
+
+    function zoom() {
+        setZooming(true);
+        toggleMaximize(app.id);
     }
 
-    useEffect(() => {
-        elRef.current?.focus({ preventScroll: true });
-    }, []);
+    function onTransitionEnd(e) {
+        if (e.target === elRef.current) {
+            setZooming(false);
+        }
+    }
+
+    // Pressing the titlebar must not pull focus off the window's content.
+    function onTitlebarMouseDown(e) {
+        if (!e.target.closest('button, [role="button"]') && elRef.current.contains(document.activeElement)) {
+            e.preventDefault();
+        }
+    }
 
     function onAnimationEnd(e) {
         if (e.target !== animRef.current) {
             return;
         }
         if (anim === 'closing') {
-            document.getElementById(`dock-${app.id}`)?.focus();
             closeApp(app.id);
             return;
         }
         if (anim === 'minimizing') {
             minimize(app.id);
+        }
+        if (anim === 'restoring') {
+            handOffFocus();
         }
         if (animRef.current) {
             animRef.current.style.transformOrigin = '';
@@ -107,20 +191,10 @@ export default function Window({ app, win, focused }) {
         setAnim(null);
     }
 
-    function requestClose() {
-        aimAtDock();
-        setAnim('closing');
-    }
-
-    function requestMinimize() {
-        aimAtDock();
-        setAnim('minimizing');
-    }
-
     function onTitlebarKeyDown(e) {
         if (e.key === 'Enter') {
             e.preventDefault();
-            toggleMaximize(app.id);
+            zoom();
             return;
         }
         if (maximized) {
@@ -137,38 +211,33 @@ export default function Window({ app, win, focused }) {
             return;
         }
         e.preventDefault();
+        setZooming(false);
         const [dx, dy] = delta;
-        if (e.shiftKey) {
-            setBounds(app.id, {
-                ...bounds,
-                w: Math.max(app.minSize.w, bounds.w + dx),
-                h: Math.max(app.minSize.h, bounds.h + dy)
-            });
-        } else {
-            setBounds(app.id, {
-                ...bounds,
-                x: bounds.x + dx,
-                y: Math.max(MENUBAR_HEIGHT, bounds.y + dy)
-            });
-        }
+        setBounds(
+            app.id,
+            e.shiftKey
+                ? resizeBounds(bounds, 'se', dx, dy, app.minSize)
+                : { ...bounds, x: bounds.x + dx, y: bounds.y + dy }
+        );
     }
 
     const animClass = {
         opening: 'animate-[win-open_420ms_var(--ease-mac-spring)]',
         closing: 'animate-[win-close_180ms_var(--ease-mac-exit)_forwards]',
-        minimizing: 'animate-[win-minimize_300ms_var(--ease-mac-exit)_forwards]'
+        minimizing: 'animate-[win-minimize_300ms_var(--ease-mac-exit)_forwards]',
+        restoring: 'animate-[win-restore_260ms_var(--ease-mac)]'
     }[anim];
 
-    const frameStyle = maximized
-        ? { zIndex, top: MENUBAR_HEIGHT, left: 0, right: 0, bottom: 0 }
-        : {
-              zIndex,
-              top: 0,
-              left: 0,
-              width: bounds.w,
-              height: bounds.h,
-              transform: `translate3d(${bounds.x}px, ${bounds.y}px, 0)`
-          };
+    const frameStyle = {
+        zIndex,
+        top: 0,
+        left: 0,
+        width: maximized ? '100vw' : bounds.w,
+        height: maximized ? `calc(100dvh - ${MENUBAR_HEIGHT}px - var(--dock-reserve))` : bounds.h,
+        transform: maximized
+            ? `translate3d(0, ${MENUBAR_HEIGHT}px, 0)`
+            : `translate3d(${bounds.x}px, ${bounds.y}px, 0)`
+    };
 
     return (
         <section
@@ -182,8 +251,11 @@ export default function Window({ app, win, focused }) {
                     focus(app.id);
                 }
             }}
+            onTransitionEnd={onTransitionEnd}
             style={frameStyle}
-            className={`absolute outline-none [contain:layout] ${minimized ? 'invisible' : ''}`}
+            className={`absolute outline-none [contain:layout] ${minimized ? 'invisible' : ''} ${
+                zooming ? 'transition-[transform,width,height] duration-300 ease-mac' : 'transition-none'
+            }`}
         >
             {/*
              * Positioning lives on the outer element (translate3d / drag);
@@ -200,7 +272,8 @@ export default function Window({ app, win, focused }) {
                 {/* Titlebar */}
                 <header
                     className="relative flex h-10 shrink-0 select-none items-center bg-titlebar shadow-[inset_0_-0.5px_0_var(--window-divider)]"
-                    onDoubleClick={() => toggleMaximize(app.id)}
+                    onMouseDown={onTitlebarMouseDown}
+                    onDoubleClick={zoom}
                     {...(interactive ? drag : {})}
                     style={{ touchAction: 'none' }}
                 >
@@ -209,21 +282,21 @@ export default function Window({ app, win, focused }) {
                             color="bg-light-red"
                             label={`Close ${app.title}`}
                             glyph="×"
-                            onClick={requestClose}
+                            onClick={() => setAnim('closing')}
                             focused={focused}
                         />
                         <TrafficLight
                             color="bg-light-yellow"
                             label={`Minimize ${app.title}`}
                             glyph="−"
-                            onClick={requestMinimize}
+                            onClick={() => setAnim('minimizing')}
                             focused={focused}
                         />
                         <TrafficLight
                             color="bg-light-green"
-                            label={`Maximize ${app.title}`}
+                            label={`${maximized ? 'Restore' : 'Maximize'} ${app.title}`}
                             glyph="+"
-                            onClick={() => toggleMaximize(app.id)}
+                            onClick={zoom}
                             focused={focused}
                         />
                     </div>
@@ -241,10 +314,11 @@ export default function Window({ app, win, focused }) {
                 </header>
 
                 {/* Content */}
-                <div className="@container min-h-0 flex-1 overflow-y-auto overflow-x-hidden">
+                <div className="@container min-h-0 flex-1 select-text overflow-y-auto overflow-x-hidden">
                     <ErrorBoundary>
                         <Suspense fallback={<Spinner />}>
                             <app.Component />
+                            <OnReveal onReveal={handOffFocus} />
                         </Suspense>
                     </ErrorBoundary>
                 </div>
@@ -273,6 +347,7 @@ Window.propTypes = {
         id: PropTypes.string.isRequired,
         title: PropTypes.string.isRequired,
         minSize: PropTypes.object.isRequired,
+        hidden: PropTypes.bool,
         Component: PropTypes.elementType.isRequired
     }).isRequired,
     win: PropTypes.shape({

@@ -1,11 +1,13 @@
 import {
     createContext,
     useContext,
+    useEffect,
     useMemo,
     useReducer,
 } from "react";
 import PropTypes from "prop-types";
 import { APP_BY_ID } from "./apps";
+import { clampBounds, openingBounds, sameBounds } from "./geometry";
 
 const StateContext = createContext(null);
 const ActionsContext = createContext(null);
@@ -18,17 +20,10 @@ const BASE_Z = 10;
 const MAX_Z = 500;
 const CASCADE_OFFSET = 28;
 
-function clampToViewport(bounds) {
-    const vw = window.innerWidth;
-    const vh = window.innerHeight;
-    const w = Math.min(bounds.w, vw - 24);
-    const h = Math.min(bounds.h, vh - 120);
-    return {
-        w,
-        h,
-        x: Math.max(8, Math.min(bounds.x, vw - w - 8)),
-        y: Math.max(36, Math.min(bounds.y, vh - 140)),
-    };
+// Returns the same window object when the clamped bounds match its current ones.
+function withBounds(win, bounds) {
+    const next = clampBounds(bounds, APP_BY_ID[win.appId].minSize);
+    return sameBounds(next, win.bounds) ? win : { ...win, bounds: next };
 }
 
 function renormalize(windows) {
@@ -60,11 +55,14 @@ export function reducer(state, action) {
             const app = APP_BY_ID[appId];
             if (!app) {return state;}
             const openCount = Object.keys(state.windows).length;
-            const bounds = clampToViewport({
-                ...app.defaultBounds,
-                x: app.defaultBounds.x + openCount * CASCADE_OFFSET,
-                y: app.defaultBounds.y + openCount * CASCADE_OFFSET,
-            });
+            const bounds = openingBounds(
+                {
+                    ...app.defaultBounds,
+                    x: app.defaultBounds.x + openCount * CASCADE_OFFSET,
+                    y: app.defaultBounds.y + openCount * CASCADE_OFFSET,
+                },
+                app.minSize,
+            );
             return {
                 ...state,
                 windows: {
@@ -153,13 +151,21 @@ export function reducer(state, action) {
         case "SET_BOUNDS": {
             const win = state.windows[action.appId];
             if (!win) {return state;}
+            const next = withBounds(win, action.bounds);
+            if (next === win) {return state;}
             return {
                 ...state,
-                windows: {
-                    ...state.windows,
-                    [action.appId]: { ...win, bounds: action.bounds },
-                },
+                windows: { ...state.windows, [action.appId]: next },
             };
+        }
+        case "RECLAMP_ALL": {
+            let changed = false;
+            const windows = {};
+            for (const [appId, win] of Object.entries(state.windows)) {
+                windows[appId] = withBounds(win, win.bounds);
+                changed ||= windows[appId] !== win;
+            }
+            return changed ? { ...state, windows } : state;
         }
         case "CYCLE_FOCUS": {
             const open = Object.values(state.windows)
@@ -199,6 +205,22 @@ export function WindowManagerProvider({ children }) {
         }),
         [],
     );
+
+    useEffect(() => {
+        let frame = 0;
+        const onResize = () => {
+            if (frame) {return;}
+            frame = requestAnimationFrame(() => {
+                frame = 0;
+                dispatch({ type: "RECLAMP_ALL" });
+            });
+        };
+        window.addEventListener("resize", onResize);
+        return () => {
+            window.removeEventListener("resize", onResize);
+            cancelAnimationFrame(frame);
+        };
+    }, []);
 
     return (
         <ActionsContext.Provider value={actions}>

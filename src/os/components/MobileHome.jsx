@@ -99,6 +99,10 @@ export default function MobileHome() {
                 <Spotlight
                     onClose={() => setSpotlightOpen(false)}
                     onOpenApp={setActiveAppId}
+                    // No Preview app here; the browser shows the file.
+                    onOpenDocument={(doc) =>
+                        window.open(doc.src, "_blank", "noopener")
+                    }
                 />
             )}
         </div>
