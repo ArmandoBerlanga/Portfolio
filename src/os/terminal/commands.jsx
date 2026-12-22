@@ -26,12 +26,11 @@ function neofetch() {
         "Role:     Senior Software Engineer @ Slalom Build",
         `Uptime:   ${uptimeYears} years in software`,
         "Shell:    zsh (emulated)",
-        "Stack:    .NET · Python · React · Vue · Azure · GCP",
+        "Stack:    Python · FastAPI · .NET · Vue.js · GCP · Azure",
         "Locale:   Monterrey, MX",
     ];
-    return NEOFETCH_ART.map(
-        (line, i) => `${line}  ${info[i] ?? ""}`,
-    );
+    const blank = " ".repeat(NEOFETCH_ART[0].length);
+    return info.map((line, i) => `${NEOFETCH_ART[i] ?? blank}  ${line}`);
 }
 
 export const COMMANDS = {
@@ -48,8 +47,8 @@ export const COMMANDS = {
         desc: "Who is aberlang",
         run: () => [
             "José Armando Berlanga Mendoza — Senior Software Engineer.",
-            "Full-stack developer (.NET, Python, React, Vue) building",
-            "scalable cloud solutions on Azure and GCP. Based in Monterrey, MX.",
+            "Full-stack engineer focused on taking LLM systems to production.",
+            "Python, FastAPI, .NET, Vue.js, GCP and Azure. Based in Monterrey, MX.",
             "Try 'open about' for the full story.",
         ],
     },
@@ -123,7 +122,7 @@ export const COMMANDS = {
     resume: {
         desc: "Download resume (PDF)",
         run: () => {
-            window.open("/resume.pdf", "_blank", "noopener");
+            window.open("/resume.pdf?v=3", "_blank", "noopener");
             return ["Opening resume.pdf…"];
         },
     },

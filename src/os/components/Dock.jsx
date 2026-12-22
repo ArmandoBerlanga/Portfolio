@@ -168,7 +168,7 @@ export default function Dock() {
                     id="resume"
                     label="Resume (PDF)"
                     icon={ResumeIcon}
-                    href="/resume.pdf"
+                    href="/resume.pdf?v=3"
                 />
             </div>
         </nav>

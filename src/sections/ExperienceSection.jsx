@@ -102,8 +102,8 @@ MessageRow.propTypes = {
 const EMPHASIS_TERMS = [
     "full-stack",
     "microservices",
-    "RESTful APIs",
-    "AI-powered",
+    "REST APIs",
+    "LLM",
     "Domain-Driven Design",
     "SOLID",
 ];

@@ -158,7 +158,7 @@ export default function MenuBar({ activeTitle, onOpenApp, onOpenSpotlight }) {
         },
         {
             label: "Download Resume",
-            onSelect: () => window.open("/resume.pdf", "_blank", "noopener"),
+            onSelect: () => window.open("/resume.pdf?v=3", "_blank", "noopener"),
         },
         { separator: true },
         {
@@ -182,7 +182,7 @@ export default function MenuBar({ activeTitle, onOpenApp, onOpenSpotlight }) {
                 label="Main menu"
                 trigger={
                     <img
-                        src="/me.webp"
+                        src="/me.webp?v=2"
                         alt=""
                         width="18"
                         height="18"

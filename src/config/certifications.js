@@ -1,6 +1,22 @@
 export const certsTypes = {
     certifications: [
         {
+            name: 'Claude Certified Architect - Foundations',
+            issuer: 'Anthropic',
+            date: '2026',
+            url: 'https://www.credly.com/badges/777bf0d7-2d07-4599-8be6-e65e7b3c911a/linked_in_profile',
+            description: 'Certification covering the foundations of designing and building solutions with Claude.',
+            aptitudes: ['Claude', 'LLM Systems', 'AI Engineering']
+        },
+        {
+            name: 'GitHub Foundations',
+            issuer: 'GitHub',
+            date: '2025',
+            url: 'https://www.credly.com/badges/9e81bb35-40f4-4046-83ba-6d938d0b0f12/linked_in_profile',
+            description: 'Certification covering the fundamentals of Git, GitHub and collaborative development.',
+            aptitudes: ['Git', 'GitHub', 'Collaboration']
+        },
+        {
             name: 'Professional Scrum Master™ I (PSM I)',
             issuer: 'Scrum.org',
             date: '2024-08',

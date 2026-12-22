@@ -64,7 +64,7 @@ export const APPS = [
         Component: lazy(() => import("../sections/ProjectsSection")),
         defaultBounds: { x: 120, y: 70, w: 880, h: 600 },
         minSize: { w: 400, h: 320 },
-        keywords: ["portfolio", "work", "code", "apps", "iq", "hft"],
+        keywords: ["portfolio", "work", "code", "apps", "computer vision", "hft"],
     },
     {
         id: "contact",

@@ -58,7 +58,7 @@ export default function BootScreen({ onDone }) {
                     <div className="absolute inset-0 bg-black/30" />
                     <div className="relative flex flex-col items-center gap-3">
                         <img
-                            src="/me.webp"
+                            src="/me.webp?v=2"
                             alt=""
                             width="96"
                             height="96"

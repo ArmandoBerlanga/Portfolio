@@ -96,7 +96,7 @@ export default function ContactSection() {
                 {/* Attachment */}
                 <div className="border-t border-(--window-divider) px-4 py-2">
                     <a
-                        href="/resume.pdf"
+                        href="/resume.pdf?v=3"
                         target="_blank"
                         rel="noopener noreferrer"
                         className="inline-flex items-center gap-2 rounded-lg border border-(--window-divider) bg-hover-fill px-3 py-1.5 transition-colors duration-150 hover:bg-primary/10"
