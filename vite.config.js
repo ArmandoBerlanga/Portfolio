@@ -9,10 +9,15 @@ export default defineConfig({
         tailwindcss()
     ],
     build: {
-        rollupOptions: {
+        rolldownOptions: {
             output: {
-                manualChunks: {
-                    'react-vendor': ['react', 'react-dom', 'react-router-dom']
+                codeSplitting: {
+                    groups: [
+                        {
+                            name: 'react-vendor',
+                            test: /[\\/]node_modules[\\/](react|react-dom|react-router|react-router-dom|scheduler|prop-types)[\\/]/
+                        }
+                    ]
                 }
             }
         },

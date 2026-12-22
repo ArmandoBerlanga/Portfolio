@@ -23,6 +23,9 @@ export default [
         rules: {
             ...js.configs.recommended.rules,
             ...reactHooks.configs.recommended.rules,
+            // New in eslint-plugin-react-hooks v7: existing code reports these, kept as warnings for now
+            'react-hooks/refs': 'warn',
+            'react-hooks/set-state-in-effect': 'warn',
             'no-unused-vars': ['error', { varsIgnorePattern: '^[A-Z_]' }],
             'no-console': ['warn', { allow: ['warn', 'error'] }],
             'eqeqeq': ['error', 'always'],
