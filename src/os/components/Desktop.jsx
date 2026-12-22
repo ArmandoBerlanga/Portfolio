@@ -67,7 +67,11 @@ function DesktopInner() {
     const activeTitle = focusedId ? APP_BY_ID[focusedId].title : "Portfolio";
 
     return (
-        <div className="wallpaper-ridge fixed inset-0 overflow-hidden">
+        // Native drags of images and links would cancel window drags midway.
+        <div
+            onDragStart={(e) => e.preventDefault()}
+            className="wallpaper-ridge fixed inset-0 select-none overflow-hidden"
+        >
             <a
                 href="#main-content"
                 onClick={(e) => {
@@ -104,7 +108,7 @@ function DesktopInner() {
                         {fileKind(doc.name) === "image" ? (
                             // Images show their own thumbnail, like Finder.
                             <img
-                                src={doc.src}
+                                src={doc.thumb ?? doc.src}
                                 alt=""
                                 loading="lazy"
                                 width="48"
@@ -143,6 +147,7 @@ function DesktopInner() {
                 <Spotlight
                     onClose={() => setSpotlightOpen(false)}
                     onOpenApp={openApp}
+                    onOpenDocument={openDocument}
                 />
             )}
         </div>

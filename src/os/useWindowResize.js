@@ -1,5 +1,5 @@
 import { useRef } from "react";
-import { MENUBAR_HEIGHT } from "./useWindowDrag";
+import { resizeBounds } from "./geometry";
 
 export const RESIZE_EDGES = ["n", "s", "e", "w", "ne", "nw", "se", "sw"];
 
@@ -35,33 +35,6 @@ export default function useWindowResize({
         el.style.height = `${next.h}px`;
     }
 
-    function compute(edge, dx, dy) {
-        let { x, y, w, h } = session.current.start;
-        if (edge.includes("e")) {w += dx;}
-        if (edge.includes("s")) {h += dy;}
-        if (edge.includes("w")) {
-            w -= dx;
-            x += dx;
-        }
-        if (edge.includes("n")) {
-            h -= dy;
-            y += dy;
-        }
-        if (w < minSize.w) {
-            if (edge.includes("w")) {x -= minSize.w - w;}
-            w = minSize.w;
-        }
-        if (h < minSize.h) {
-            if (edge.includes("n")) {y -= minSize.h - h;}
-            h = minSize.h;
-        }
-        if (y < MENUBAR_HEIGHT) {
-            h -= MENUBAR_HEIGHT - y;
-            y = MENUBAR_HEIGHT;
-        }
-        return { x, y, w, h };
-    }
-
     function handlersFor(edge) {
         return {
             onPointerDown(e) {
@@ -79,10 +52,12 @@ export default function useWindowResize({
             onPointerMove(e) {
                 const s = session.current;
                 if (!s) {return;}
-                const next = compute(
+                const next = resizeBounds(
+                    s.start,
                     s.edge,
                     e.clientX - s.startX,
                     e.clientY - s.startY,
+                    minSize,
                 );
                 s.last = next;
                 apply(next);

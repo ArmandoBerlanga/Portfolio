@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import PropTypes from "prop-types";
 import { APPS, VISIBLE_APPS } from "../apps";
 import { ResumeIcon } from "../AppIcons";
@@ -73,34 +73,39 @@ DockItem.propTypes = {
     href: PropTypes.string,
 };
 
+// Hidden apps (e.g. Preview) join the dock while running. Closed ones
+// stay mounted with `leaving` until their collapse animation finishes.
+function syncTransient(prev, windows) {
+    const next = prev.map((t) =>
+        windows[t.app.id]
+            ? { app: t.app, leaving: false }
+            : { ...t, leaving: true },
+    );
+    for (const app of APPS) {
+        if (
+            app.hidden &&
+            windows[app.id] &&
+            !next.some((t) => t.app.id === app.id)
+        ) {
+            next.push({ app, leaving: false });
+        }
+    }
+    return next;
+}
+
 export default function Dock() {
     const { windows } = useWindowManager();
     const { openApp } = useWindowActions();
     const [bouncingId, setBouncingId] = useState(null);
 
-    // Hidden apps (e.g. Preview) join the dock while running. Closed ones
-    // stay mounted with `leaving` until their collapse animation finishes.
-    const [transient, setTransient] = useState([]);
+    const [transient, setTransient] = useState(() => syncTransient([], windows));
+    const [seenWindows, setSeenWindows] = useState(windows);
 
-    useEffect(() => {
-        setTransient((prev) => {
-            const next = prev.map((t) =>
-                windows[t.app.id]
-                    ? { app: t.app, leaving: false }
-                    : { ...t, leaving: true },
-            );
-            for (const app of APPS) {
-                if (
-                    app.hidden &&
-                    windows[app.id] &&
-                    !next.some((t) => t.app.id === app.id)
-                ) {
-                    next.push({ app, leaving: false });
-                }
-            }
-            return next;
-        });
-    }, [windows]);
+    // Adjusted during render, not in an effect, so the dock never paints stale.
+    if (windows !== seenWindows) {
+        setSeenWindows(windows);
+        setTransient((prev) => syncTransient(prev, windows));
+    }
 
     function removeTransient(appId) {
         setTransient((prev) => prev.filter((t) => t.app.id !== appId));
@@ -135,6 +140,8 @@ export default function Dock() {
                     <div
                         key={app.id}
                         style={{ transformOrigin: "bottom center" }}
+                        // Not motion-safe: removal depends on animationend, and
+                        // reduced motion already shortens it to an instant.
                         onAnimationEnd={(e) => {
                             if (leaving && e.target === e.currentTarget) {
                                 removeTransient(app.id);
@@ -142,8 +149,8 @@ export default function Dock() {
                         }}
                         className={
                             leaving
-                                ? "overflow-hidden motion-safe:animate-[dock-item-out_220ms_var(--ease-mac-exit)_forwards]"
-                                : "motion-safe:animate-[dock-item-in_280ms_var(--ease-mac-spring)]"
+                                ? "overflow-hidden animate-[dock-item-out_220ms_var(--ease-mac-exit)_forwards]"
+                                : "animate-[dock-item-in_280ms_var(--ease-mac-spring)]"
                         }
                     >
                         <DockItem
@@ -163,7 +170,7 @@ export default function Dock() {
                     id="resume"
                     label="Resume (PDF)"
                     icon={ResumeIcon}
-                    href="/resume.pdf"
+                    href="/resume.pdf?v=3"
                 />
             </div>
         </nav>

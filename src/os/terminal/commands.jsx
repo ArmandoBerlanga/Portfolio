@@ -1,4 +1,4 @@
-import { APPS } from "../apps";
+import { VISIBLE_APPS } from "../apps";
 import { projects } from "../../config/projects";
 import { jobs } from "../../config/experience";
 import { education } from "../../config/education";
@@ -21,17 +21,16 @@ function neofetch() {
         "aberlang@portfolio",
         "------------------",
         "OS:       PortfolioOS 5.0 (web)",
-        "Host:     armandoberlanga.com",
+        "Host:     me.berlangaserver.com",
         "Kernel:   React 19 + Vite",
         "Role:     Senior Software Engineer @ Slalom Build",
         `Uptime:   ${uptimeYears} years in software`,
         "Shell:    zsh (emulated)",
-        "Stack:    .NET · Python · React · Vue · Azure · GCP",
+        "Stack:    Python · FastAPI · .NET · Vue.js · GCP · Azure",
         "Locale:   Monterrey, MX",
     ];
-    return NEOFETCH_ART.map(
-        (line, i) => `${line}  ${info[i] ?? ""}`,
-    );
+    const blank = " ".repeat(NEOFETCH_ART[0].length);
+    return info.map((line, i) => `${NEOFETCH_ART[i] ?? blank}  ${line}`);
 }
 
 export const COMMANDS = {
@@ -48,8 +47,8 @@ export const COMMANDS = {
         desc: "Who is aberlang",
         run: () => [
             "José Armando Berlanga Mendoza — Senior Software Engineer.",
-            "Full-stack developer (.NET, Python, React, Vue) building",
-            "scalable cloud solutions on Azure and GCP. Based in Monterrey, MX.",
+            "Full-stack engineer focused on taking LLM systems to production.",
+            "Python, FastAPI, .NET, Vue.js, GCP and Azure. Based in Monterrey, MX.",
             "Try 'open about' for the full story.",
         ],
     },
@@ -110,7 +109,9 @@ export const COMMANDS = {
         desc: "Open an app: open <name>",
         run: ([id], ctx) => {
             if (!id) {return ["usage: open <app>. Try 'ls' to list apps."];}
-            const app = APPS.find((a) => a.id === id.toLowerCase());
+            const app = VISIBLE_APPS.find(
+                (a) => a.id === id.toLowerCase(),
+            );
             if (!app) {return [`open: no such app: ${id}`];}
             ctx.openApp(app.id);
             return [`Opening ${app.title}…`];
@@ -118,12 +119,12 @@ export const COMMANDS = {
     },
     ls: {
         desc: "List installed apps",
-        run: () => [APPS.map((a) => a.id).join("  ")],
+        run: () => [VISIBLE_APPS.map((a) => a.id).join("  ")],
     },
     resume: {
         desc: "Download resume (PDF)",
         run: () => {
-            window.open("/resume.pdf", "_blank", "noopener");
+            window.open("/resume.pdf?v=3", "_blank", "noopener");
             return ["Opening resume.pdf…"];
         },
     },

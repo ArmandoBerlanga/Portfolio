@@ -56,7 +56,7 @@ export default function MobileHome() {
                     />
                 ))}
                 <a
-                    href="/resume.pdf"
+                    href="/resume.pdf?v=3"
                     target="_blank"
                     rel="noopener noreferrer"
                     className="flex flex-col items-center gap-1.5 rounded-xl outline-none focus-visible:ring-2 focus-visible:ring-white/80"
@@ -99,6 +99,10 @@ export default function MobileHome() {
                 <Spotlight
                     onClose={() => setSpotlightOpen(false)}
                     onOpenApp={setActiveAppId}
+                    // No Preview app here; the browser shows the file.
+                    onOpenDocument={(doc) =>
+                        window.open(doc.src, "_blank", "noopener")
+                    }
                 />
             )}
         </div>

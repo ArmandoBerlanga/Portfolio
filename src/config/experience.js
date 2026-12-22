@@ -1,3 +1,4 @@
+// Descriptions are split into sentences: the first is the lead, the rest render as bullets.
 export const jobs = [
     {
         title: 'Senior Software Engineer',
@@ -6,37 +7,37 @@ export const jobs = [
         location: 'Monterrey, Nuevo León, México',
         startDate: '2024-12',
         endDate: 'Present',
-        description: 'Built and deployed AI-powered RESTful APIs using Python (FastAPI) on GCP — leveraging BigQuery, Cloud Run, IAM, Cloud Storage, Secret Manager, Parameter Manager, Apigee, Vertex AI, Tekton pipelines, and MongoDB — to deliver secure, scalable cloud solutions for the automotive industry. Designed and developed full-stack applications using .NET 8, Blazor, and Azure for the energy sector, improving system performance, scalability, and user experience. Accelerated delivery with AI tooling (GitHub Copilot, Claude Code, Codex, OpenCode, Cursor) and engaged in full Scrum lifecycle activities, from daily stand-ups to pull request reviews.',
-        technologies: ['Python', 'FastAPI', 'GCP', 'BigQuery', 'Vertex AI', 'Apigee', 'AI Integration', 'Tekton', 'MongoDB', '.NET 8', 'Blazor', 'Azure', 'SOLID Principles', 'Scrum', 'CI/CD']
+        description: 'Build and maintain the API and services behind an LLM-based decision-support platform running in production for an automotive client, with Python, FastAPI, MongoDB and GCP. Designed config-driven business rules that decide what gets automated and what goes to human review, changeable without a deploy and auditable through logs and traces. Built ground-truth datasets and ran regression experiments in Arize Phoenix to guide prompt changes. Added guardrails that catch hallucinated output before it reaches a decision. Hardened the platform with OIDC authentication to MongoDB Atlas, Redis caching, load testing, and Playwright API tests on GitHub Actions. Built internal tools that let product managers simulate the impact of rule changes. For an energy client, built full-stack features end to end with .NET 8, Blazor and Azure, applying SOLID principles and clean architecture in backend services. Took part in code reviews and sprint delivery within a Scrum team.',
+        technologies: ['Python', 'FastAPI', 'MongoDB', 'GCP', 'BigQuery', 'Vertex AI', 'Apigee', 'Arize Phoenix', 'LLM Evaluation', 'Guardrails', 'Redis', 'Playwright', 'GitHub Actions', '.NET 8', 'Blazor', 'Azure', 'SOLID Principles', 'Scrum', 'CI/CD']
     },
     {
         title: 'Software Engineer',
-        company: 'Infosys',
+        company: 'Infosys Mexico',
         type: 'Full-time',
         location: 'Hybrid',
         startDate: '2024-02',
         endDate: '2024-12',
-        description: 'Proficient .NET Developer skilled in designing APIs, building microservices, and managing CI/CD deployments with Octopus. Successfully migrated legacy MuleSoft apps to modern .NET frameworks, ensuring seamless integration and functionality across MVC architecture and microservices.',
-        technologies: ['.NET', 'MuleSoft', 'Octopus Deploy', 'Microservices', 'APIs', 'Scrum', 'GitHub', 'GitHub Actions']
+        description: 'Designed and built REST APIs and microservices with ASP.NET Core. Migrated legacy MuleSoft integrations to .NET services. Managed CI/CD releases across environments with Octopus Deploy.',
+        technologies: ['ASP.NET Core', '.NET', 'REST APIs', 'Microservices', 'MuleSoft', 'Octopus Deploy', 'CI/CD', 'Scrum', 'GitHub', 'GitHub Actions']
     },
     {
         title: 'Full Stack Software Developer',
-        company: 'KEMET Electronics Corporation',
+        company: 'KEMET Yageo Company',
         type: 'Full-time',
         location: 'Hybrid',
         startDate: '2023-05',
         endDate: '2024-02',
-        description: 'Full Stack Developer experienced in C#/.NET, VueJS 3, and SQL, with a focus on building RESTful APIs using Domain-Driven Design and implementing microservices for efficient frontend integration. Skilled in crafting responsive UIs and optimizing SQL queries for performance.',
-        technologies: ['.NET', 'VueJS 3', 'SQL Server', 'Scrum', 'APIs', 'Microservices', 'Azure', 'Azure Functions', 'Azure DevOps', 'Docker']
+        description: 'Built and maintained REST APIs in C#/.NET with Entity Framework, within a microservices architecture and following Domain-Driven Design. Developed responsive front ends in Vue 3 and tuned SQL Server queries to speed up data retrieval.',
+        technologies: ['C#', '.NET', 'Entity Framework', 'Vue 3', 'SQL Server', 'REST APIs', 'Microservices', 'Domain-Driven Design', 'Azure', 'Azure Functions', 'Azure DevOps', 'Docker', 'Scrum']
     },
     {
         title: 'Jr. Full Stack Software Developer',
-        company: 'HACSYS LATAM',
+        company: 'HACSYS de México',
         type: 'Full-time',
         location: 'Hybrid',
         startDate: '2021-06',
-        endDate: '2023-05',
-        description: 'Building web applications with VueJS, .NET, and SQL Server in a hybrid environment. Collaborated with clients to gather requirements and deliver end-to-end solutions across frontend, backend, and middleware components.',
-        technologies: ['VueJS 3', 'Quasar Framework', '.NET', 'SQL Server', 'Azure', 'Scrum', 'GitHub']
+        endDate: '2023-06',
+        description: 'Built web applications end to end: Vue.js front ends, .NET and Node.js/Express back ends, SQL Server databases. Gathered requirements directly with clients and turned them into delivered features.',
+        technologies: ['Vue.js', 'Quasar', '.NET', 'Node.js', 'Express', 'SQL Server', 'Azure', 'Scrum', 'GitHub']
     }
 ]

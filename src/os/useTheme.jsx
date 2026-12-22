@@ -4,6 +4,7 @@ import {
     useContext,
     useEffect,
     useState,
+    useSyncExternalStore,
 } from "react";
 import PropTypes from "prop-types";
 
@@ -11,33 +12,26 @@ const ThemeContext = createContext(null);
 
 const SYSTEM_DARK = "(prefers-color-scheme: dark)";
 
-function resolveIsDark(theme) {
-    if (theme === "system") {
-        return window.matchMedia(SYSTEM_DARK).matches;
-    }
-    return theme === "dark";
+function subscribeSystemDark(onChange) {
+    const mq = window.matchMedia(SYSTEM_DARK);
+    mq.addEventListener("change", onChange);
+    return () => mq.removeEventListener("change", onChange);
+}
+
+function getSystemDark() {
+    return window.matchMedia(SYSTEM_DARK).matches;
 }
 
 export function ThemeProvider({ children }) {
     const [theme, setThemeState] = useState(
         () => localStorage.theme ?? "system",
     );
-    const [isDark, setIsDark] = useState(() => resolveIsDark(theme));
+    const systemDark = useSyncExternalStore(subscribeSystemDark, getSystemDark);
+    const isDark = theme === "system" ? systemDark : theme === "dark";
 
     useEffect(() => {
-        const dark = resolveIsDark(theme);
-        setIsDark(dark);
-        document.documentElement.classList.toggle("dark", dark);
-
-        if (theme !== "system") {return undefined;}
-        const mq = window.matchMedia(SYSTEM_DARK);
-        const onChange = (e) => {
-            setIsDark(e.matches);
-            document.documentElement.classList.toggle("dark", e.matches);
-        };
-        mq.addEventListener("change", onChange);
-        return () => mq.removeEventListener("change", onChange);
-    }, [theme]);
+        document.documentElement.classList.toggle("dark", isDark);
+    }, [isDark]);
 
     const setTheme = useCallback((next) => {
         setThemeState(next);
@@ -49,8 +43,8 @@ export function ThemeProvider({ children }) {
     }, []);
 
     const toggleTheme = useCallback(() => {
-        setTheme(resolveIsDark(localStorage.theme ?? "system") ? "light" : "dark");
-    }, [setTheme]);
+        setTheme(isDark ? "light" : "dark");
+    }, [isDark, setTheme]);
 
     return (
         <ThemeContext.Provider value={{ theme, isDark, setTheme, toggleTheme }}>

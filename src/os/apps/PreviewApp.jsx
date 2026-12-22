@@ -101,22 +101,8 @@ DocumentBody.propTypes = {
     kind: PropTypes.string.isRequired,
 };
 
-export default function PreviewApp() {
-    const { doc } = usePreview();
+function DocumentViewer({ doc }) {
     const [zoomIndex, setZoomIndex] = useState(DEFAULT_ZOOM_INDEX);
-
-    // Reset zoom whenever a different document is opened.
-    useEffect(() => {
-        setZoomIndex(DEFAULT_ZOOM_INDEX);
-    }, [doc?.src]);
-
-    if (!doc) {
-        return (
-            <div className="flex h-full items-center justify-center p-8 text-sm text-ink-3">
-                No document selected.
-            </div>
-        );
-    }
 
     const kind = fileKind(doc.name);
     const zoom = ZOOM_STEPS[zoomIndex];
@@ -195,4 +181,21 @@ export default function PreviewApp() {
             </div>
         </section>
     );
+}
+
+DocumentViewer.propTypes = { doc: PropTypes.object.isRequired };
+
+export default function PreviewApp() {
+    const { doc } = usePreview();
+
+    if (!doc) {
+        return (
+            <div className="flex h-full items-center justify-center p-8 text-sm text-ink-3">
+                No document selected.
+            </div>
+        );
+    }
+
+    // Keyed so zoom resets whenever a different document is opened.
+    return <DocumentViewer key={doc.src} doc={doc} />;
 }

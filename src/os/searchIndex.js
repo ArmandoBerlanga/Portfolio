@@ -1,4 +1,5 @@
 import { VISIBLE_APPS } from "./apps";
+import { DOCUMENTS, fileExt } from "./documents";
 import { projects } from "../config/projects";
 import { jobs } from "../config/experience";
 import { education } from "../config/education";
@@ -13,6 +14,25 @@ const entries = [
         keywords: app.keywords,
         appId: app.id,
     })),
+    ...DOCUMENTS.map((doc) => ({
+        type: "Document",
+        title: doc.name,
+        subtitle: fileExt(doc.name).toUpperCase(),
+        keywords: doc.keywords,
+        doc,
+    })),
+    {
+        type: "Link",
+        title: "GitHub",
+        subtitle: "github.com/ArmandoBerlanga",
+        href: "https://github.com/ArmandoBerlanga",
+    },
+    {
+        type: "Link",
+        title: "LinkedIn",
+        subtitle: "linkedin.com/in/armandoberlanga",
+        href: "https://www.linkedin.com/in/armandoberlanga",
+    },
     ...projects.map((project, i) => ({
         type: "Project",
         title: project.title,
@@ -46,9 +66,17 @@ const entries = [
         })),
 ];
 
+// Shown before anything is typed: what recruiters come for.
+const suggestions = [
+    { ...entries.find((e) => e.title === "resume.pdf"), title: "Resume" },
+    ...["experience", "projects", "contact"].map((id) =>
+        entries.find((e) => e.type === "App" && e.appId === id),
+    ),
+];
+
 export default function search(query) {
     const q = query.trim().toLowerCase();
-    if (!q) {return [];}
+    if (!q) {return suggestions;}
     return entries
         .map((entry) => {
             const title = entry.title.toLowerCase();

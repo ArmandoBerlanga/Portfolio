@@ -116,6 +116,7 @@ export default function TerminalApp() {
                 <span className="shrink-0 text-[#6fd66f]">{PROMPT}</span>
                 <input
                     ref={inputRef}
+                    data-autofocus
                     type="text"
                     value={input}
                     onChange={(e) => setInput(e.target.value)}

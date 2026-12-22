@@ -1,6 +1,7 @@
 import { useState } from "react";
 import PropTypes from "prop-types";
 import { certsTypes } from "../config/certifications";
+import { formatYM } from "../utils/dates";
 
 const GROUPS = Object.keys(certsTypes); // certifications, diplomas, courses
 
@@ -57,10 +58,6 @@ GroupIcon.propTypes = {
 
 function CertRow({ item }) {
     const hasLink = item.url && item.url !== "---";
-    const date = new Date(item.date).toLocaleDateString(undefined, {
-        year: "numeric",
-        month: "short",
-    });
 
     const body = (
         <>
@@ -69,7 +66,7 @@ function CertRow({ item }) {
                     {item.name}
                 </span>
                 <span className="mt-0.5 block text-xs text-ink-3">
-                    {item.issuer} · {date}
+                    {item.issuer} · {formatYM(item.date)}
                 </span>
                 <span className="mt-1 block text-[13px] leading-relaxed text-ink-2">
                     {item.description}
@@ -135,7 +132,7 @@ export default function CertificationsSection() {
             >
                 <div className="hidden items-center gap-2.5 px-4 pb-2 pt-4 @2xl:flex">
                     <img
-                        src="/me.webp"
+                        src="/me.webp?v=2"
                         alt=""
                         width="36"
                         height="36"
